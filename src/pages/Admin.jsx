@@ -63,7 +63,7 @@ const Admin = () => {
           title="Profile"
           value="Open"
           icon={FaUser}
-          color="bg-grey-600"
+          color="bg-yellow-600"
           onClick={() => navigate("/profile")}
         />
 
