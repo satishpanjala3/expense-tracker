@@ -129,10 +129,15 @@ const CurrentMonthExpenses = () => {
 
   }, [expenses, fromDate, toDate, member]);
 
-  const totalSpent = filteredExpenses.reduce(
-    (sum, expense) => sum + expense.amount,
-    0
-  );
+  const totalSpent = filteredExpenses
+    .filter(
+      (expense) =>
+        expense.status?.toUpperCase() === "APPROVED"
+    )
+    .reduce(
+      (sum, expense) => sum + Number(expense.amount || 0),
+      0
+    );
 
   const [monthlyShareData, setMonthlyShareData] = useState([]);
 
