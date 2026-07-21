@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getExpenses } from "../api/expenseApi";
-import { getBillingDate } from "../api/accountApi";
+import {
+  getBillingDate,
+  getMonthlyShareCollection,
+} from "../api/accountApi";
 
 import {
   successToast,
@@ -30,22 +33,22 @@ const CurrentMonthExpenses = () => {
 
   useEffect(() => {
 
-  const loadBillingDate = async () => {
-    try {
-      const response = await getBillingDate();
-      setBillingStartDay(response.currentBillingStartDate);
-      setBillingEndDay(response.currentBillingEndDate);
-      setFromDate(response.currentBillingStartDate)
-    } catch (error) {
-      console.error(error);
-    }
-  };
+    const loadBillingDate = async () => {
+      try {
+        const response = await getBillingDate();
+        setBillingStartDay(response.currentBillingStartDate);
+        setBillingEndDay(response.currentBillingEndDate);
+        setFromDate(response.currentBillingStartDate)
+      } catch (error) {
+        console.error(error);
+      }
+    };
 
-  loadBillingDate();
+    loadBillingDate();
 
-}, []);
+  }, []);
 
-//const billingStart = start;
+  //const billingStart = start;
 
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(today);
@@ -83,7 +86,7 @@ const CurrentMonthExpenses = () => {
 
       console.error(error);
 
-      errorToast ("Failed to load expenses.");
+      errorToast("Failed to load expenses.");
 
     } finally {
 
@@ -131,10 +134,28 @@ const CurrentMonthExpenses = () => {
     0
   );
 
-  // Later fetch from backend
-  const monthlyBudget = 10;
+  const [monthlyShareData, setMonthlyShareData] = useState([]);
 
-  const balance = monthlyBudget - totalSpent;
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const response = await getMonthlyShareCollection();
+      setMonthlyShareData(response);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const total_collected_amount = monthlyShareData.reduce(
+    (total, member) =>
+      total + Number(member.paidAmount || 0),
+    0
+  );
+
+  const balance = total_collected_amount - totalSpent;
 
   if (loading) {
 
