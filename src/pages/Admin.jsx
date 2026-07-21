@@ -3,6 +3,7 @@ import {
   FaUsers,
   FaUserClock,
   FaWallet,
+  FaUser,
 } from "react-icons/fa";
 
 import AdminCard from "../components/admin/AdminCard";
@@ -56,6 +57,14 @@ const Admin = () => {
           icon={FaWallet}
           color="bg-green-600"
           onClick={() => navigate("/accounts")}
+        />
+
+        <AdminCard
+          title="Profile"
+          value="Open"
+          icon={FaUser}
+          color="bg-grey-600"
+          onClick={() => navigate("/profile")}
         />
 
       </div>
