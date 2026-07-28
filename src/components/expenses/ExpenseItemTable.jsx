@@ -91,7 +91,7 @@ const ExpenseItemTable = ({
       {
         id: Date.now(),
         itemName: "",
-        quantity: "",
+        quantity: 1,
         price: "",
         customItem: false,
         customQuantity: false,
@@ -191,6 +191,13 @@ const ExpenseItemTable = ({
                           [item.id]: item.itemName || "",
                         }));
                       }}
+
+                      onBlur={() => {
+                        setTimeout(() => {
+                          setActiveRow(null);
+                        }, 150);
+                      }}
+
                       onChange={(e) => {
 
                         const value = e.target.value;
@@ -209,6 +216,7 @@ const ExpenseItemTable = ({
                         setActiveRow(item.id);
 
                       }}
+
                       className="w-full border rounded-lg p-2"
                     />
 
@@ -231,14 +239,7 @@ const ExpenseItemTable = ({
                                     "itemName",
                                     name
                                   );
-
-                                  setSearchText((prev) => ({
-                                    ...prev,
-                                    [item.id]: "",
-                                  }));
-
                                   setActiveRow(null);
-
                                 }}
                                 className="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b last:border-b-0"
                               >
@@ -250,34 +251,6 @@ const ExpenseItemTable = ({
                             ))
 
                           }
-
-                        </div>
-
-                      )
-
-                    }
-
-                    {
-
-                      activeRow === item.id &&
-                      (searchText[item.id] || "").trim().length >= 2 &&
-                      getSuggestions(item.id).length === 0 && (
-
-                        <div
-                          className="mt-1 border rounded-lg bg-white shadow-lg cursor-pointer hover:bg-green-50 p-3"
-                          onClick={() => {
-
-                            setActiveRow(null);
-
-                            setSearchText((prev) => ({
-                              ...prev,
-                              [item.id]: "",
-                            }));
-
-                          }}
-                        >
-
-                          ➕ Add "{item.itemName}"
 
                         </div>
 
@@ -349,11 +322,6 @@ const ExpenseItemTable = ({
                       }}
                       className="w-full border rounded-lg p-2"
                     >
-
-                      <option value="">
-                        Qty
-                      </option>
-
                       {[1, 2, 3, 4, 5].map((qty) => (
 
                         <option

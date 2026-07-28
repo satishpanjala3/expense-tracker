@@ -51,7 +51,7 @@ const ExpenseForm = () => {
     {
       id: 1,
       itemName: "",
-      quantity: "",
+      quantity: 1,
       unit: "",
       price: "",
     },
