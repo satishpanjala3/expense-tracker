@@ -1,30 +1,102 @@
 import { FaPlus, FaTrash } from "react-icons/fa";
+import {
+  useMemo,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 
-const ExpenseItemTable = ({ items, setItems }) => {
+const ExpenseItemTable = ({
+  items,
+  setItems,
+  itemOptions,
+}) => {
 
   const handleChange = (id, field, value) => {
 
     setItems(
+
       items.map((item) =>
+
         item.id === id
           ? { ...item, [field]: value }
           : item
+
       )
+
     );
 
   };
 
+  const [searchText, setSearchText] = useState({});
+  const [activeRow, setActiveRow] = useState(null);
+  const wrapperRef = useRef(null);
+
+  const getSuggestions = (rowId) => {
+
+    const keyword =
+      (searchText[rowId] || "").trim().toLowerCase();
+
+    if (keyword.length < 1) {
+      return [];
+    }
+
+    return itemOptions
+      .filter(item =>
+        item.toLowerCase().includes(keyword)
+      )
+      .slice(0, 8);
+
+  };
+
+  useEffect(() => {
+
+    const handleClickOutside = (event) => {
+
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target)
+      ) {
+
+        setActiveRow(null);
+
+      }
+
+    };
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () => {
+
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+
+    };
+
+  }, []);
+
+  const [inputValues, setInputValues] = useState({});
+
   const addItem = () => {
 
     setItems([
+
       ...items,
+
       {
         id: Date.now(),
         itemName: "",
         quantity: "",
-        unit: "",
-        price: ""
-      }
+        price: "",
+        customItem: false,
+        customQuantity: false,
+      },
+
     ]);
 
   };
@@ -34,7 +106,9 @@ const ExpenseItemTable = ({ items, setItems }) => {
     if (items.length === 1) return;
 
     setItems(
+
       items.filter((item) => item.id !== id)
+
     );
 
   };
@@ -59,7 +133,10 @@ const ExpenseItemTable = ({ items, setItems }) => {
 
       </div>
 
-      <div className="overflow-x-auto">
+      <div
+        ref={wrapperRef}
+        className="relative overflow-visible"
+      >
 
         <table className="w-full border rounded-lg">
 
@@ -73,10 +150,6 @@ const ExpenseItemTable = ({ items, setItems }) => {
 
               <th className="p-3 text-left">
                 Quantity
-              </th>
-
-              <th className="p-3 text-left">
-                Unit
               </th>
 
               <th className="p-3 text-left">
@@ -100,73 +173,209 @@ const ExpenseItemTable = ({ items, setItems }) => {
                 className="border-t"
               >
 
-                <td className="p-3">
+                {/* Item Name */}
 
-                  <input
-                    type="text"
-                    placeholder="Rice"
-                    value={item.itemName}
-                    onChange={(e) =>
-                      handleChange(
-                        item.id,
-                        "itemName",
-                        e.target.value
+                <td className="p-3 relative overflow-visible">
+
+                  <div className="relative">
+
+                    <input
+                      type="text"
+                      placeholder="Search item..."
+                      value={item.itemName}
+                      onFocus={() => {
+                        setActiveRow(item.id);
+
+                        setSearchText((prev) => ({
+                          ...prev,
+                          [item.id]: item.itemName || "",
+                        }));
+                      }}
+                      onChange={(e) => {
+
+                        const value = e.target.value;
+
+                        handleChange(
+                          item.id,
+                          "itemName",
+                          value
+                        );
+
+                        setSearchText((prev) => ({
+                          ...prev,
+                          [item.id]: value,
+                        }));
+
+                        setActiveRow(item.id);
+
+                      }}
+                      className="w-full border rounded-lg p-2"
+                    />
+
+                    {
+                      activeRow === item.id &&
+                      getSuggestions(item.id).length > 0 && (
+
+                        <div className="absolute top-full left-0 w-full mt-1 z-[9999] bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden">
+
+                          {
+
+                            getSuggestions(item.id).map((name) => (
+
+                              <div
+                                key={name}
+                                onClick={() => {
+
+                                  handleChange(
+                                    item.id,
+                                    "itemName",
+                                    name
+                                  );
+
+                                  setSearchText((prev) => ({
+                                    ...prev,
+                                    [item.id]: "",
+                                  }));
+
+                                  setActiveRow(null);
+
+                                }}
+                                className="px-3 py-2 hover:bg-blue-50 cursor-pointer border-b last:border-b-0"
+                              >
+
+                                {name}
+
+                              </div>
+
+                            ))
+
+                          }
+
+                        </div>
+
                       )
+
                     }
-                    className="w-full border rounded-lg p-2"
-                  />
+
+                    {
+
+                      activeRow === item.id &&
+                      (searchText[item.id] || "").trim().length >= 2 &&
+                      getSuggestions(item.id).length === 0 && (
+
+                        <div
+                          className="mt-1 border rounded-lg bg-white shadow-lg cursor-pointer hover:bg-green-50 p-3"
+                          onClick={() => {
+
+                            setActiveRow(null);
+
+                            setSearchText((prev) => ({
+                              ...prev,
+                              [item.id]: "",
+                            }));
+
+                          }}
+                        >
+
+                          ➕ Add "{item.itemName}"
+
+                        </div>
+
+                      )
+
+                    }
+
+                  </div>
 
                 </td>
 
-                <td className="p-3">
-
-                  <input
-                    type="number"
-                    placeholder="1"
-                    value={item.quantity}
-                    onChange={(e) =>
-                      handleChange(
-                        item.id,
-                        "quantity",
-                        e.target.value
-                      )
-                    }
-                    className="w-full border rounded-lg p-2"
-                  />
-
-                </td>
+                {/* Quantity */}
 
                 <td className="p-3">
 
-                  <select
-                    value={item.unit}
-                    onChange={(e) =>
-                      handleChange(
-                        item.id,
-                        "unit",
-                        e.target.value
-                      )
-                    }
-                    className="w-full border rounded-lg p-2"
-                  >
+                  {item.customQuantity ? (
 
-                    <option value="">
-                      Select
-                    </option>
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="Quantity"
+                      value={item.quantity}
+                      onChange={(e) =>
+                        handleChange(
+                          item.id,
+                          "quantity",
+                          e.target.value
+                        )
+                      }
+                      className="w-full border rounded-lg p-2"
+                    />
 
-                    <option>Kg</option>
+                  ) : (
 
-                    <option>Ltr</option>
+                    <select
+                      value={item.quantity}
+                      onChange={(e) => {
 
-                    <option>Pkt</option>
+                        if (
+                          e.target.value === "__CUSTOM__"
+                        ) {
 
-                    <option>Nos</option>
+                          setItems(
 
-                    <option>Box</option>
+                            items.map((row) =>
 
-                  </select>
+                              row.id === item.id
+                                ? {
+                                  ...row,
+                                  customQuantity: true,
+                                  quantity: "",
+                                }
+                                : row
+
+                            )
+
+                          );
+
+                        } else {
+
+                          handleChange(
+                            item.id,
+                            "quantity",
+                            e.target.value
+                          );
+
+                        }
+
+                      }}
+                      className="w-full border rounded-lg p-2"
+                    >
+
+                      <option value="">
+                        Qty
+                      </option>
+
+                      {[1, 2, 3, 4, 5].map((qty) => (
+
+                        <option
+                          key={qty}
+                          value={qty}
+                        >
+                          {qty}
+                        </option>
+
+                      ))}
+
+                      <option value="__CUSTOM__">
+                        Custom Quantity
+                      </option>
+
+                    </select>
+
+                  )}
 
                 </td>
+
+                {/* Price */}
 
                 <td className="p-3">
 
@@ -185,6 +394,8 @@ const ExpenseItemTable = ({ items, setItems }) => {
                   />
 
                 </td>
+
+                {/* Delete */}
 
                 <td className="p-3 text-center">
 

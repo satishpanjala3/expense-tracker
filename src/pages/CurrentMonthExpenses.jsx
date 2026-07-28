@@ -72,6 +72,7 @@ const CurrentMonthExpenses = () => {
       setExpenses(
         data.map((expense) => ({
           id: expense.id,
+          userId: expense.userId,
           member: expense.userName,
           category: expense.category,
           amount: expense.amount,
@@ -159,7 +160,6 @@ const CurrentMonthExpenses = () => {
       total + Number(member.paidAmount || 0),
     0
   );
-  console.log('total spend is ',totalSpent);
 
   const balance = total_collected_amount - totalSpent;
 
@@ -217,6 +217,7 @@ const CurrentMonthExpenses = () => {
       </div>
 
       <SummaryModal
+        from='current_month_exp'
         open={showSummary}
         expenses={filteredExpenses}
         onClose={() => setShowSummary(false)}

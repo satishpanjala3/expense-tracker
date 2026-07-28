@@ -45,6 +45,8 @@ const AuthProvider = ({ children }) => {
 
     const loggedInUser = {
 
+      id:response.id,
+
       name: response.name,
 
       email: response.email,

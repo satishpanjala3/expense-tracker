@@ -119,11 +119,6 @@ const Dashboard = () => {
         />
 
       </div>
-
-      <AddExpenseCard
-        onClick={() => navigate("/expenses/add")}
-      />
-
     </div>
 
   );

@@ -91,7 +91,7 @@ const CurrentMonthFilterBar = ({
 
             <option value="DEFAULT">
 
-              Default
+              All
 
             </option>
 

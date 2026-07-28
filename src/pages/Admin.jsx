@@ -26,7 +26,7 @@ const Admin = () => {
         </h1>
 
         <p className="text-gray-500 mt-2">
-          Manage members, expenses and room settings.
+          Manage everything.
         </p>
 
       </div>
@@ -35,17 +35,17 @@ const Admin = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-        <AdminCard
-          title="Total Members"
-          value="15"
-          icon={FaUsers}
-          color="bg-blue-600"
-          onClick={() => navigate("/members")}
+      <AdminCard
+          title="Profile"
+          value="Open"
+          icon={FaUser}
+          color="bg-yellow-600"
+          onClick={() => navigate("/profile")}
         />
 
         <AdminCard
           title="Pending Expenses"
-          value="3"
+          value="View"
           icon={FaUserClock}
           color="bg-orange-500"
           onClick={() => navigate("/admin/pending")}
@@ -59,22 +59,7 @@ const Admin = () => {
           onClick={() => navigate("/accounts")}
         />
 
-        <AdminCard
-          title="Profile"
-          value="Open"
-          icon={FaUser}
-          color="bg-yellow-600"
-          onClick={() => navigate("/profile")}
-        />
-
       </div>
-
-      {/* Add User */}
-
-      <AddUserCard
-        onClick={() => navigate("/admin/add-user")}
-      />
-
     </div>
 
   );

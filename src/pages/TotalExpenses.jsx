@@ -44,6 +44,7 @@ const TotalExpenses = () => {
       setExpenses(
         data.map((expense) => ({
           id: expense.id,
+          userId: expense.userId,
           member: expense.userName,
           category: expense.category,
           amount: expense.amount,
@@ -150,6 +151,7 @@ const TotalExpenses = () => {
       <ExpenseTable expenses={filteredExpenses} />
 
       <SummaryModal
+        from='total_exp'
         open={showSummary}
         expenses={filteredExpenses}
         onClose={() => setShowSummary(false)}

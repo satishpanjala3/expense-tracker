@@ -10,6 +10,11 @@ export const getExpense = async (id) => {
   return response.data;
 };
 
+export const getItemNames = async () => {
+  const response = await api.get("/expenses/item-names");
+  return response.data;
+};
+
 export const addExpense = async (expense) => {
   const response = await api.post("/expenses", expense);
   return response.data;

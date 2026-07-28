@@ -1,5 +1,6 @@
 const SummaryModal = ({
   open,
+  from,
   onClose,
   expenses
 }) => {
@@ -9,24 +10,22 @@ const SummaryModal = ({
 
   const summary = {};
 
-  expenses.forEach((expense)=>{
+  expenses.forEach((expense) => {
 
-    if(summary[expense.member]){
+    if (
+      from === "current_month_exp" &&
+      expense.status?.toUpperCase() !== "APPROVED"
+    ) return;
 
-      summary[expense.member] += expense.amount;
-
-    }else{
-
-      summary[expense.member] = expense.amount;
-
-    }
+    summary[expense.member] =
+      (summary[expense.member] || 0) + expense.amount;
 
   });
 
 
   const total = Object.values(summary)
     .reduce(
-      (sum,value)=>sum+value,
+      (sum, value) => sum + value,
       0
     );
 
@@ -75,47 +74,47 @@ const SummaryModal = ({
             <tbody>
 
 
-            {
-              Object.entries(summary)
-              .map(([member,amount])=>(
+              {
+                Object.entries(summary)
+                  .map(([member, amount]) => (
 
-                <tr
-                  key={member}
-                  className="border-b"
-                >
+                    <tr
+                      key={member}
+                      className="border-b"
+                    >
 
-                  <td className="p-3">
-                    {member}
-                  </td>
-
-
-                  <td className="p-3 text-right font-semibold">
-                    ₹{amount.toLocaleString()}
-                  </td>
+                      <td className="p-3">
+                        {member}
+                      </td>
 
 
-                </tr>
+                      <td className="p-3 text-right font-semibold">
+                        ₹{amount.toLocaleString()}
+                      </td>
 
 
-              ))
-            }
+                    </tr>
 
 
-            <tr className="font-bold">
-
-              <td className="p-3">
-                Total
-              </td>
+                  ))
+              }
 
 
-              <td className="p-3 text-right">
+              <tr className="font-bold">
 
-                ₹{total.toLocaleString()}
+                <td className="p-3">
+                  Total
+                </td>
 
-              </td>
+
+                <td className="p-3 text-right">
+
+                  ₹{total.toLocaleString()}
+
+                </td>
 
 
-            </tr>
+              </tr>
 
 
             </tbody>

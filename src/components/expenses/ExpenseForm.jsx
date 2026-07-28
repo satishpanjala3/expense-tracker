@@ -4,6 +4,7 @@ import {
   addExpense,
   getExpense,
   updateExpense,
+  getItemNames,
 } from "../../api/expenseApi";
 
 import {
@@ -27,7 +28,7 @@ const ExpenseForm = () => {
 
   const { id } = useParams();
 
-const isEdit = Boolean(id);
+  const isEdit = Boolean(id);
 
   const [expenseDate, setExpenseDate] = useState(
     new Date().toISOString().split("T")[0]
@@ -36,6 +37,8 @@ const isEdit = Boolean(id);
   const [member, setMember] = useState("");
 
   const [members, setMembers] = useState([]);
+
+  const [itemOptions, setItemOptions] = useState([]);
 
   const [category, setCategory] = useState("");
 
@@ -58,69 +61,88 @@ const isEdit = Boolean(id);
 
   const [loading, setLoading] = useState(false);
 
-useEffect(() => {
+  useEffect(() => {
 
-  loadMembers();
+    loadMembers();
+    loadItemNames();
 
-  if (isEdit) {
+    if (isEdit) {
 
-    loadExpense();
+      loadExpense();
 
-  }
+    }
 
-}, []);
+  }, []);
 
-const loadMembers = async () => {
+  const loadMembers = async () => {
+
+    try {
+
+      const data = await getUsers();
+
+      setMembers(data);
+
+    } catch (error) {
+
+      console.error(error);
+
+      errorToast("Failed to load members.");
+
+    }
+
+  };
+
+  const loadItemNames = async () => {
 
   try {
 
-    const data = await getUsers();
+    const data = await getItemNames();
 
-    setMembers(data);
+    setItemOptions(data);
 
   } catch (error) {
 
     console.error(error);
 
-    errorToast ("Failed to load members.");
+    errorToast("Failed to load item names.");
 
   }
 
 };
 
-const loadExpense = async () => {
+  const loadExpense = async () => {
 
-  try {
+    try {
 
-    const data = await getExpense(id);
+      const data = await getExpense(id);
 
-    setExpenseDate(data.expenseDate);
+      setExpenseDate(data.expenseDate);
 
-    setMember(String(data.userId));
+      setMember(String(data.userId));
 
-    setCategory(data.category);
+      setCategory(data.category);
 
-    setRemarks(data.description || "");
+      setRemarks(data.description || "");
 
-    setItems(
-      data.items.map((item, index) => ({
-        id: index + 1,
-        itemName: item.itemName,
-        quantity: item.quantity,
-        unit: item.unit || "",
-        price: item.price,
-      }))
-    );
+      setItems(
+        data.items.map((item, index) => ({
+          id: index + 1,
+          itemName: item.itemName,
+          quantity: item.quantity,
+          unit: item.unit || "",
+          price: item.price,
+        }))
+      );
 
-  } catch (error) {
+    } catch (error) {
 
-    console.error(error);
+      console.error(error);
 
-    errorToast ("Failed to load expense.");
+      errorToast("Failed to load expense.");
 
-  }
+    }
 
-};
+  };
 
   const totalAmount = items.reduce((sum, item) => {
     return sum + (Number(item.price) || 0);
@@ -140,17 +162,17 @@ const loadExpense = async () => {
   const handleSave = () => {
 
     if (!member) {
-      infoToast ("Please select member.");
+      infoToast("Please select member.");
       return;
     }
 
     if (!category) {
-      infoToast ("Please select category.");
+      infoToast("Please select category.");
       return;
     }
 
     if (items.length === 0) {
-      infoToast ("Please add at least one item.");
+      infoToast("Please add at least one item.");
       return;
     }
 
@@ -162,7 +184,7 @@ const loadExpense = async () => {
     );
 
     if (hasEmptyItem) {
-      infoToast ("Please complete all purchased items.");
+      infoToast("Please complete all purchased items.");
       return;
     }
 
@@ -172,72 +194,74 @@ const loadExpense = async () => {
 
   // Final Save (Backend Later)
 
-const handleConfirm = async () => {
+  const handleConfirm = async () => {
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
+    try {
 
-    const payload = {
+      const payload = {
 
-      userId: Number(member),
+        userId: Number(member),
 
-      category,
+        category,
 
-      amount: totalAmount,
+        expenseDate,
 
-      description: remarks,
+        amount: totalAmount,
 
-      items: items.map(item => ({
-    itemName: item.itemName,
-    quantity: Number(item.quantity),
-    unit: item.unit,
-    price: Number(item.price),
-})),
+        description: remarks,
 
-    };
+        items: items.map(item => ({
+          itemName: item.itemName,
+          quantity: Number(item.quantity),
+          unit: item.unit,
+          price: Number(item.price),
+        })),
 
-if (isEdit) {
+      };
 
-  await updateExpense(id, payload);
+      if (isEdit) {
 
-  successToast ("Expense updated successfully.");
+        await updateExpense(id, payload);
 
-} else {
+        successToast("Expense updated successfully.");
 
-  await addExpense(payload);
+      } else {
 
-  successToast ("Expense added successfully.");
+        await addExpense(payload);
 
-}
+        successToast("Expense added successfully.");
 
-    setShowReview(false);
+      }
 
-    navigate("/expenses");
+      setShowReview(false);
 
-  } catch (error) {
+      navigate("/expenses");
 
-    console.error(error);
+    } catch (error) {
 
-    errorToast (
-      error.response?.data?.message ||
-      "Failed to save expense."
-    );
+      console.error(error);
 
-  } finally {
+      errorToast(
+        error.response?.data?.message ||
+        "Failed to save expense."
+      );
 
-    setLoading(false);
+    } finally {
 
-  }
+      setLoading(false);
 
-};
+    }
+
+  };
 
   const handleEdit = () => {
 
     setShowReview(false);
 
   }
-    return (
+  return (
 
     <>
       <div className="bg-white rounded-xl shadow-md p-8">
@@ -278,16 +302,16 @@ if (isEdit) {
               <option value="">
                 Select Member
               </option>
-{members.map((user) => (
+              {members.map((user) => (
 
-  <option
-    key={user.id}
-    value={user.id}
-  >
-    {user.name}
-  </option>
+                <option
+                  key={user.id}
+                  value={user.id}
+                >
+                  {user.name}
+                </option>
 
-))}
+              ))}
 
             </select>
 
@@ -311,19 +335,17 @@ if (isEdit) {
                 Select Category
               </option>
 
-              <option>Groceries</option>
-
-              <option>Milk</option>
-
               <option>Vegetables</option>
 
-              <option>Electricity</option>
+              <option>Essentials</option>
 
-              <option>Internet</option>
+              <option>Groceries</option>
 
-              <option>Gas</option>
+              <option>Bills</option>
 
               <option>Rent</option>
+
+              <option>Gas</option>
 
               <option>Others</option>
 
@@ -354,9 +376,10 @@ if (isEdit) {
         <div className="mt-10">
 
           <ExpenseItemTable
-            items={items}
-            setItems={setItems}
-          />
+    items={items}
+    setItems={setItems}
+    itemOptions={itemOptions}
+/>
 
         </div>
 

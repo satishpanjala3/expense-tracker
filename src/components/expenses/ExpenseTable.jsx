@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
+import useAuth from "../../hooks/useAuth";
 import {
   FaSort,
   FaSortUp,
@@ -23,6 +24,9 @@ const PAGE_SIZE = 20;
 
 const ExpenseTable = ({ expenses = [] }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
+
   const [sortField, setSortField] = useState("date");
   const [sortDirection, setSortDirection] = useState("desc");
 
@@ -58,7 +62,7 @@ const ExpenseTable = ({ expenses = [] }) => {
 
       await deleteExpense(id);
 
-      successToast ("Expense deleted successfully.");
+      successToast("Expense deleted successfully.");
 
       window.location.reload();
 
@@ -66,7 +70,7 @@ const ExpenseTable = ({ expenses = [] }) => {
 
       console.error(error);
 
-      errorToast ("Failed to delete expense.");
+      errorToast("Failed to delete expense.");
 
     }
 
@@ -194,6 +198,7 @@ const ExpenseTable = ({ expenses = [] }) => {
 
                 pagedExpenses.map((expense) => (
 
+
                   <tr
                     key={expense.id}
                     className="border-t hover:bg-slate-50"
@@ -207,12 +212,11 @@ const ExpenseTable = ({ expenses = [] }) => {
                       {expense.category}
                     </td>
 
-                    <td className="p-4 font-semibold">
+                    <td className="p-4 text-center font-semibold">
                       ₹{expense.amount.toLocaleString()}
                     </td>
 
-                    <td className="p-4">
-
+                    <td className="p-4 text-center">
                       <span
                         className={`px-3 py-1 rounded-full text-white text-sm font-medium ${expense.status?.toUpperCase() === "APPROVED"
                             ? "bg-green-600"
@@ -225,10 +229,9 @@ const ExpenseTable = ({ expenses = [] }) => {
                       >
                         {expense.status}
                       </span>
-
                     </td>
 
-                    <td className="p-4">
+                    <td className="p-4 text-center">
                       {expense.date}
                     </td>
 
@@ -246,21 +249,32 @@ const ExpenseTable = ({ expenses = [] }) => {
                         >
                           <FaEye />
                         </button>
-
+                        {console.log(
+                          "Logged User ID:", user?.id,
+                          typeof user?.id,
+                          "Expense User ID:", expense.userId,
+                          typeof expense.userId
+                        )}
                         <button
-                          onClick={() => navigate(`/expenses/edit/${expense.id}`)}
-                          className="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded"
-                          title="Edit"
+
+                          onClick={() => {
+                            if (isAdmin || user?.id === expense.userId) {
+                              navigate(`/expenses/edit/${expense.id}`);
+                            }
+                          }}
+
+                          disabled={!(isAdmin || user?.id === expense.userId)}
+                          className={`p-2 rounded text-white ${isAdmin || user?.id === expense.userId
+                            ? "bg-yellow-500 hover:bg-yellow-600 cursor-pointer"
+                            : "bg-gray-300 cursor-not-allowed"
+                            }`}
+                          title={
+                            isAdmin || user?.id === expense.userId
+                              ? "Edit"
+                              : "Only owner or admin can edit"
+                          }
                         >
                           <FaEdit />
-                        </button>
-
-                        <button
-                          onClick={() => handleDelete(expense.id)}
-                          className="bg-red-600 hover:bg-red-700 text-white p-2 rounded"
-                          title="Delete"
-                        >
-                          <FaTrash />
                         </button>
 
                       </div>
